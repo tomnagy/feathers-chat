@@ -46,6 +46,6 @@ describe('application client tests', () => {
     await client.logout()
 
     // Remove the test user on the server
-    await app.service('users').remove(user.id)
+    await app.service('users').remove(user._id)
   })
 })

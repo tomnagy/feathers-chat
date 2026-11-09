@@ -1,6 +1,8 @@
 // For more information about this file see https://dove.feathersjs.com/guides/cli/service.schemas.html
 import { resolve, virtual } from '@feathersjs/schema'
-import { Type, getValidator, querySyntax } from '@feathersjs/typebox'
+import { ObjectIdSchema, Type, getValidator, querySyntax } from '@feathersjs/typebox'
+import { ObjectId } from 'mongodb'
+import { resolveQueryObjectId } from '@feathersjs/mongodb'
 import type { Static } from '@feathersjs/typebox'
 
 import type { HookContext } from '../../declarations'
@@ -10,10 +12,10 @@ import { userSchema } from '../users/users.schema'
 // Main data model schema
 export const messageSchema = Type.Object(
   {
-    id: Type.Number(),
+    _id: ObjectIdSchema(),
     text: Type.String(),
     createdAt: Type.Number(),
-    userId: Type.Number(),
+    userId: ObjectIdSchema(),
     user: Type.Ref(userSchema)
   },
   { $id: 'Message', additionalProperties: false }
@@ -23,7 +25,7 @@ export const messageValidator = getValidator(messageSchema, dataValidator)
 export const messageResolver = resolve<Message, HookContext>({
   user: virtual(async (message, context) => {
     // Associate the user that sent the message
-    return context.app.service('users').get(message.userId)
+    return context.app.service('users').get(message.userId as string)
   })
 })
 
@@ -38,7 +40,7 @@ export const messageDataValidator = getValidator(messageDataSchema, dataValidato
 export const messageDataResolver = resolve<Message, HookContext>({
   userId: async (_value, _message, context) => {
     // Associate the record with the id of the authenticated user
-    return context.params.user.id
+    return new ObjectId(context.params.user._id)
   },
   createdAt: async () => {
     return Date.now()
@@ -55,7 +57,7 @@ export const messagePatchResolver = resolve<Message, HookContext>({})
 
 // Schema for allowed query properties
 export const messageQueryProperties = Type.Pick(messageSchema,[
-  'id',
+  '_id',
   'text',
   'createdAt',
   'userId'
@@ -71,13 +73,14 @@ export const messageQuerySchema = Type.Intersect(
 export type MessageQuery = Static<typeof messageQuerySchema>
 export const messageQueryValidator = getValidator(messageQuerySchema, queryValidator)
 export const messageQueryResolver = resolve<MessageQuery, HookContext>({
+  _id: async (value) => (value === undefined ? value : ((await resolveQueryObjectId(value as any)) as any)),
   userId: async (value, user, context) => {
     // We want to be able to find all messages but
     // only let a user modify their own messages otherwise
     if (context.params.user && context.method !== 'find') {
-      return context.params.user.id
+      return new ObjectId(context.params.user._id)
     }
 
-    return value
+    return value === undefined ? value : ((await resolveQueryObjectId(value as any)) as any)
   }
 })

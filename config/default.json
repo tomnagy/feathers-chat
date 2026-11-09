@@ -9,13 +9,10 @@
     "default": 10,
     "max": 50
   },
-  "sqlite": {
-    "client": "sqlite3",
-    "connection": "feathers-chat.sqlite",
-    "useNullAsDefault": true
-  },
+  "mongodb": "mongodb://localhost:27017/feathers_chat",
   "authentication": {
     "entity": "user",
+    "entityId": "_id",
     "service": "users",
     "secret": "LmbuU/kbhPREvSRH2GQIcrUG/smXg3f9",
     "authStrategies": [
