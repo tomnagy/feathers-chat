@@ -36,8 +36,8 @@
     },
     "oauth": {
       "github": {
-        "key": "<Client ID>",
-        "secret": "<Client secret>"
+        "key": "Ov23liRzO0BNTpdPcx75",
+        "secret": "f5e73a835712178950992b5ee94c72165cb04748"
       }
     }
   }
