@@ -19,7 +19,11 @@ const formats: FormatsPluginOptions = [
   'regex'
 ]
 
+// MongoDB ObjectIds: allow the `objectid` keyword used by ObjectIdSchema()
+const objectIdKeyword = { keyword: 'objectid', schemaType: 'boolean' as const }
+
 export const dataValidator: Ajv = addFormats(new Ajv({}), formats)
+dataValidator.addKeyword(objectIdKeyword)
 
 export const queryValidator: Ajv = addFormats(
   new Ajv({
@@ -27,3 +31,4 @@ export const queryValidator: Ajv = addFormats(
   }),
   formats
 )
+queryValidator.addKeyword(objectIdKeyword)

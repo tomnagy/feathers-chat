@@ -14,7 +14,6 @@
     "entity": "user",
     "entityId": "_id",
     "service": "users",
-    "secret": "LmbuU/kbhPREvSRH2GQIcrUG/smXg3f9",
     "authStrategies": [
       "jwt",
       "local"
@@ -32,10 +31,7 @@
       "passwordField": "password"
     },
     "oauth": {
-      "github": {
-        "key": "Ov23liRzO0BNTpdPcx75",
-        "secret": "f5e73a835712178950992b5ee94c72165cb04748"
-      }
+      "github": {}
     }
   }
 }

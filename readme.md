@@ -16,17 +16,37 @@ This project uses [Feathers](http://feathersjs.com). An open source framework fo
     npm install
     ```
 
-3. Start your app
+3. Create your `.env` file (see [Environment variables](#environment-variables))
+
+    ```
+    cp .env.example .env
+    ```
+
+4. Start your app
 
     ```
     npm run compile # Compile TypeScript source
-    npm run migrate # Run migrations to set up the database
     npm start
     ```
 
+    For development with auto-reload use `npm run dev`.
+
+## Environment variables
+
+Secrets and database connection strings are read from a `.env` file in the project root. It is git-ignored, so never commit it. Copy `.env.example` to `.env` and fill in the values:
+
+| Variable | Description |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string, e.g. your [MongoDB Atlas](https://www.mongodb.com/atlas) URI. Falls back to `mongodb://localhost:27017/feathers_chat` if unset. |
+| `MONGODB_TEST_URI` | Connection string for a **separate** test database (e.g. ending in `/feathers_chat_test`). Used instead of `MONGODB_URI` when running tests. |
+| `FEATHERS_SECRET` | Secret used to sign JWTs. Required. Generate one with `node -e "console.log(require('crypto').randomBytes(24).toString('base64'))"`. |
+| `GITHUB_KEY` / `GITHUB_SECRET` | GitHub OAuth app credentials, needed for "Login with GitHub". |
+
+Variables already set in your shell take precedence over `.env`. For tests you can also use a `.env.test` file, which is loaded when `NODE_ENV=test`.
+
 ## Testing
 
-Run `npm test` and all your tests in the `test/` directory will be run.
+Set `MONGODB_TEST_URI` in your `.env` (or `.env.test`) so tests don't touch your development data, then run `npm test`. All tests in the `test/` directory will be run.
 
 ## Scaffolding
 
