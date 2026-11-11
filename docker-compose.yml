@@ -8,6 +8,8 @@ services:
       FEATHERS_SECRET: ${FEATHERS_SECRET:-change-me}
       GITHUB_KEY: ${GITHUB_KEY:-}
       GITHUB_SECRET: ${GITHUB_SECRET:-}
+      OAUTH_ORIGIN: ${OAUTH_ORIGIN:-}
+      OAUTH_REDIRECT: ${OAUTH_REDIRECT:-}
     depends_on:
       - mongo
   mongo:

@@ -3,11 +3,12 @@
     "__name": "PORT",
     "__format": "number"
   },
-  "host": "HOSTNAME",
   "mongodb": "MONGODB_URI",
   "authentication": {
     "secret": "FEATHERS_SECRET",
     "oauth": {
+      "redirect": "OAUTH_REDIRECT",
+      "origin": "OAUTH_ORIGIN",
       "github": {
         "key": "GITHUB_KEY",
         "secret": "GITHUB_SECRET"

@@ -65,6 +65,12 @@ Secrets and database connection strings are read from a `.env` file in the proje
 | `MONGODB_TEST_URI` | Connection string for a **separate** test database (e.g. ending in `/feathers_chat_test`). Used instead of `MONGODB_URI` when running tests. |
 | `FEATHERS_SECRET` | Secret used to sign JWTs. Required. Generate one with `node -e "console.log(require('crypto').randomBytes(24).toString('base64'))"`. |
 | `GITHUB_KEY` / `GITHUB_SECRET` | GitHub OAuth app credentials, needed for "Login with GitHub". |
+| `OAUTH_ORIGIN` | Public URL of the app, including scheme (and port if not 80/443), e.g. `http://52.201.240.246` or `https://chat.example.com`. Used to build the OAuth callback (`<OAUTH_ORIGIN>/oauth/github/callback`). Required when deployed; without it the callback is built from the server host. |
+| `OAUTH_REDIRECT` | Where users are sent after logging in, usually `OAUTH_ORIGIN` plus a trailing `/`. |
+
+### GitHub login when deployed
+
+In your GitHub OAuth app settings, set the **Authorization callback URL** to `<OAUTH_ORIGIN>/oauth/github/callback`. Do not set the `HOSTNAME` variable to the public IP: the server binds to `host` (`0.0.0.0` in production), and on AWS the public IP is not on the instance's network interface. Make sure the public port matches your `OAUTH_ORIGIN` (e.g. map `80:3030` or add a reverse proxy).
 
 Variables already set in your shell take precedence over `.env`. For tests you can also use a `.env.test` file, which is loaded when `NODE_ENV=test`.
 
