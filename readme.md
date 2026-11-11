@@ -53,7 +53,7 @@ docker compose up --build
 
 Note: `docker run --env-file` does not strip quotes from values, so write `MONGODB_URI=mongodb+srv://...` without surrounding quotes in your `.env`.
 
-The app is then available at http://localhost:3030. The `.env` file is never baked into the image; pass variables at runtime. Before deploying to a real domain, update `origins` and the JWT `audience` in `config/default.json`.
+With Compose the app is published on port 80 (`80:3030`), so it is available at http://localhost (with plain `docker run -p 3030:3030` it is http://localhost:3030). The `.env` file is never baked into the image; pass variables at runtime. Before deploying to a real domain, update `origins` and the JWT `audience` in `config/default.json`.
 
 ## Environment variables
 
