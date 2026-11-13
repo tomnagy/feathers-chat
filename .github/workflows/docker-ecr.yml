@@ -1,0 +1,54 @@
+name: Build and push to ECR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: 841836709714.dkr.ecr.us-east-1.amazonaws.com
+  ECR_REPOSITORY: training/feathers-chat
+  LOCAL_IMAGE: training/feathers-chat:latest
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install and compile
+        run: |
+          npm ci
+          npm run compile
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image
+        run: docker build -t $LOCAL_IMAGE .
+
+      - name: Tag image
+        run: |
+          docker tag $LOCAL_IMAGE $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker tag $LOCAL_IMAGE $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+
+      - name: Push image
+        run: |
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
